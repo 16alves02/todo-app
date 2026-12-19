@@ -59,7 +59,7 @@ npm run check   # sintaxe dos dois scripts e depois os testes
 
 Os testes cobrem a compatibilidade com o formato guardado das versões anteriores, o carregamento de dados antigos ou danificados sem perder tarefas, ids duplicados, adicionar / concluir / editar / apagar / limpar concluídas, filtros e contadores.
 
-O GitHub Actions também corre em pushes e pull requests para `main`: sintaxe JavaScript, referências a ficheiros locais e os testes unitários. A interação no browser (teclado, foco, layout responsivo) é verificada manualmente e com browser headless durante o desenvolvimento; ainda não há uma suite end-to-end automática no repositório.
+O GitHub Actions também corre em pushes e pull requests para `main`, a verificar a sintaxe JavaScript e as referências a ficheiros locais. Os testes unitários correm por agora localmente com `npm test`; juntá-los ao workflow está pendente. A interação no browser (teclado, foco, layout responsivo) é verificada manualmente e com browser headless durante o desenvolvimento; ainda não há uma suite end-to-end automática no repositório.
 
 ## Limitações conhecidas
 

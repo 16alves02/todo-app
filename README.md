@@ -71,7 +71,7 @@ npm run check   # syntax check for both scripts, then the tests
 
 The tests cover storage compatibility with previous versions, loading old or damaged saved data without losing tasks, duplicate-id handling, add / toggle / edit / delete / clear completed, filters and counters.
 
-GitHub Actions also runs on pushes and pull requests to `main`: JavaScript syntax, local asset references and the unit tests. Browser interaction (keyboard flow, focus, responsive layout) is verified manually and with a headless browser during development; there is no automated end-to-end suite in the repository yet.
+GitHub Actions also runs on pushes and pull requests to `main`, checking JavaScript syntax and local asset references. The unit tests currently run locally with `npm test`; adding them to the workflow is pending. Browser interaction (keyboard flow, focus, responsive layout) is verified manually and with a headless browser during development; there is no automated end-to-end suite in the repository yet.
 
 ## Manual testing checklist
 
