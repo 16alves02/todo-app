@@ -5,80 +5,138 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="A small task manager built with HTML, CSS and vanilla JavaScript."
+      content="A small task manager built with HTML, CSS and vanilla JavaScript, in the visual language of Leonardo Alves' portfolio."
     />
+    <meta name="theme-color" content="#f5f3ed" />
+    <meta property="og:title" content="Todo App | 16alves02" />
+    <meta
+      property="og:description"
+      content="Add, edit, filter and complete tasks. Saved locally in your browser, no account needed."
+    />
+    <meta property="og:type" content="website" />
     <title>Todo App | 16alves02</title>
-    <link rel="stylesheet" href="styles.css" />
     <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
-      integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23191919'/%3E%3Cpath d='M16 34l11 11L48 20' fill='none' stroke='%23ff6b00' stroke-width='8' stroke-linecap='square'/%3E%3C/svg%3E"
     />
+    <link rel="stylesheet" href="styles.css" />
   </head>
 
   <body>
-    <main class="app">
-      <header>
-        <h1>
-          <i class="fas fa-check-circle" aria-hidden="true"></i>
-          My Tasks
-        </h1>
-        <p id="date"></p>
+    <a class="skip-link" href="#task-input">Skip to new task</a>
+
+    <div class="page">
+      <header class="topbar">
+        <p class="wordmark">16alves02<span aria-hidden="true">.</span></p>
+        <nav class="topbar-links" aria-label="Project links">
+          <a href="https://16alves02.pages.dev/" rel="noopener noreferrer">Portfolio</a>
+          <a href="https://github.com/16alves02/todo-app" rel="noopener noreferrer">GitHub</a>
+        </nav>
       </header>
 
-      <form class="todo-input" id="todo-form">
-        <label class="visually-hidden" for="task-input">New task</label>
-        <input
-          type="text"
-          id="task-input"
-          placeholder="What do you need to do?"
-          maxlength="120"
-          autocomplete="off"
-        />
-        <button id="add-task" type="submit" aria-label="Add task" title="Add task">
-          <i class="fas fa-plus" aria-hidden="true"></i>
-        </button>
-      </form>
+      <main class="layout">
+        <section class="intro" aria-labelledby="page-title">
+          <p class="kicker"><span class="status-dot" aria-hidden="true"></span> Todo app / Vanilla JS</p>
+          <h1 id="page-title">My<br />tasks<span aria-hidden="true">.</span></h1>
+          <p class="date" id="date"></p>
+          <p class="lede">
+            A small task manager with no framework and no account. Your tasks
+            stay in this browser, exactly where you left them.
+          </p>
 
-      <nav class="filters" aria-label="Filter tasks">
-        <button class="filter active" type="button" data-filter="all" aria-pressed="true">
-          All
-        </button>
-        <button class="filter" type="button" data-filter="active" aria-pressed="false">
-          Active
-        </button>
-        <button class="filter" type="button" data-filter="completed" aria-pressed="false">
-          Completed
-        </button>
-      </nav>
+          <dl class="stats" aria-label="Task counters">
+            <div>
+              <dt>Total</dt>
+              <dd id="stat-total">0</dd>
+            </div>
+            <div>
+              <dt>Active</dt>
+              <dd id="stat-active">0</dd>
+            </div>
+            <div>
+              <dt>Done</dt>
+              <dd id="stat-done">0</dd>
+            </div>
+          </dl>
 
-      <section class="todos-container" aria-label="Task list">
-        <ul id="todos-list"></ul>
+          <div class="progress">
+            <p class="progress-label">
+              <span>Progress</span>
+              <span id="progress-value">0%</span>
+            </p>
+            <div
+              class="progress-track"
+              role="progressbar"
+              id="progress-bar"
+              aria-label="Completed tasks"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <span id="progress-fill"></span>
+            </div>
+          </div>
+        </section>
 
-        <div class="empty-state" id="empty-state" aria-live="polite">
-          <i class="fas fa-clipboard-list" aria-hidden="true"></i>
-          <p id="empty-state-message">No tasks here yet.</p>
-        </div>
-      </section>
+        <section class="panel" aria-label="Task manager">
+          <form class="todo-input" id="todo-form">
+            <label class="visually-hidden" for="task-input">New task</label>
+            <input
+              type="text"
+              id="task-input"
+              placeholder="What do you need to do?"
+              maxlength="120"
+              autocomplete="off"
+              enterkeyhint="done"
+            />
+            <button id="add-task" type="submit">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span>Add</span>
+            </button>
+          </form>
 
-      <footer>
-        <p id="items-left" aria-live="polite">0 items left</p>
-        <button id="clear-completed" type="button">Clear completed</button>
-        <p class="github-link">
-          <i class="fab fa-github" aria-hidden="true"></i>
-          <a
-            href="https://github.com/16alves02"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            16alves02
-          </a>
-        </p>
+          <nav class="filters" aria-label="Filter tasks">
+            <button class="filter active" type="button" data-filter="all" aria-pressed="true">
+              All <span class="filter-count" data-count="all">0</span>
+            </button>
+            <button class="filter" type="button" data-filter="active" aria-pressed="false">
+              Active <span class="filter-count" data-count="active">0</span>
+            </button>
+            <button class="filter" type="button" data-filter="completed" aria-pressed="false">
+              Completed <span class="filter-count" data-count="completed">0</span>
+            </button>
+          </nav>
+
+          <div class="todos-container">
+            <ul id="todos-list"></ul>
+
+            <div class="empty-state" id="empty-state">
+              <p class="empty-mark" aria-hidden="true">✓</p>
+              <p class="empty-title" id="empty-state-message">No tasks here yet.</p>
+              <p class="empty-hint" id="empty-state-hint">
+                Write your first task above and press Enter.
+              </p>
+            </div>
+          </div>
+
+          <footer class="panel-footer">
+            <p id="items-left">0 items left</p>
+            <button id="clear-completed" type="button" disabled>Clear completed</button>
+          </footer>
+        </section>
+      </main>
+
+      <footer class="page-footer">
+        <p>16ALVES02 / TODO APP</p>
+        <p>HTML · CSS · VANILLA JS · LOCALSTORAGE</p>
       </footer>
-    </main>
+    </div>
 
+    <p class="visually-hidden" id="status" role="status" aria-live="polite"></p>
+
+    <script src="todo-core.js"></script>
     <script src="scripts.js"></script>
   </body>
 </html>

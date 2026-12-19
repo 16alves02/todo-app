@@ -1,116 +1,130 @@
-const STORAGE_KEY = "todos";
+/* Browser layer: DOM, events and localStorage.
+   Pure list logic lives in todo-core.js so it can be unit tested in Node.
+   Tasks keep the original storage key and shape: "todos" ->
+   [{ id, text, completed }], so lists saved by older versions load as-is. */
+(function () {
+  "use strict";
 
-const taskForm = document.getElementById("todo-form");
-const taskInput = document.getElementById("task-input");
-const todosList = document.getElementById("todos-list");
-const itemsLeft = document.getElementById("items-left");
-const clearCompletedBtn = document.getElementById("clear-completed");
-const emptyState = document.getElementById("empty-state");
-const emptyStateMessage = document.getElementById("empty-state-message");
-const dateElement = document.getElementById("date");
-const filters = document.querySelectorAll(".filter");
+  const core = window.TodoCore;
 
-let todos = [];
-let currentFilter = "all";
-let nextTodoId = 0;
+  const taskForm = document.getElementById("todo-form");
+  const taskInput = document.getElementById("task-input");
+  const todosList = document.getElementById("todos-list");
+  const itemsLeft = document.getElementById("items-left");
+  const clearCompletedBtn = document.getElementById("clear-completed");
+  const emptyState = document.getElementById("empty-state");
+  const emptyStateMessage = document.getElementById("empty-state-message");
+  const emptyStateHint = document.getElementById("empty-state-hint");
+  const dateElement = document.getElementById("date");
+  const statusElement = document.getElementById("status");
+  const filterButtons = document.querySelectorAll(".filter");
+  const statTotal = document.getElementById("stat-total");
+  const statActive = document.getElementById("stat-active");
+  const statDone = document.getElementById("stat-done");
+  const progressBar = document.getElementById("progress-bar");
+  const progressFill = document.getElementById("progress-fill");
+  const progressValue = document.getElementById("progress-value");
 
-// Use the form submit event so the button and Enter key work the same way.
-taskForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  addTodo(taskInput.value);
-});
+  let todos = [];
+  let currentFilter = "all";
+  let editingId = null;
+  let nextTodoId = 0;
 
-clearCompletedBtn.addEventListener("click", clearCompleted);
+  const ICONS = {
+    edit: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
+    remove:
+      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19"/></svg>',
+  };
 
-filters.forEach((filterButton) => {
-  filterButton.addEventListener("click", () => {
-    setActiveFilter(filterButton.dataset.filter);
-  });
-});
-
-function addTodo(value) {
-  const text = value.trim();
-
-  if (!text) {
-    taskInput.focus();
-    return;
+  function announce(message) {
+    statusElement.textContent = "";
+    // Re-set on the next frame so repeated messages are announced again.
+    requestAnimationFrame(() => {
+      statusElement.textContent = message;
+    });
   }
 
-  todos.push({
-    // Combine the timestamp with a counter to avoid duplicate IDs in quick submissions.
-    id: `${Date.now()}-${nextTodoId++}`,
-    text,
-    completed: false,
-  });
-
-  saveTodos();
-  renderTodos();
-
-  taskInput.value = "";
-  taskInput.focus();
-}
-
-function saveTodos() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
-  } catch (error) {
-    // The app remains usable for this session if browser storage is unavailable.
-    console.warn("Tasks could not be saved in this browser.", error);
+  function saveTodos() {
+    try {
+      localStorage.setItem(core.STORAGE_KEY, JSON.stringify(todos));
+    } catch (error) {
+      // The app remains usable for this session if storage is unavailable.
+      console.warn("Tasks could not be saved in this browser.", error);
+      announce("Tasks could not be saved in this browser.");
+    }
   }
-}
 
-function loadTodos() {
-  try {
-    const storedTodos = localStorage.getItem(STORAGE_KEY);
-
-    if (!storedTodos) {
+  function loadTodos() {
+    try {
+      todos = core.parseStoredTodos(localStorage.getItem(core.STORAGE_KEY));
+    } catch (error) {
+      console.warn("Saved tasks could not be loaded. Starting with an empty list.", error);
       todos = [];
+    }
+  }
+
+  function commit(nextTodos, message) {
+    todos = nextTodos;
+    saveTodos();
+    renderTodos();
+    if (message) announce(message);
+  }
+
+  taskForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const text = core.normalizeText(taskInput.value);
+    if (!text) {
+      taskInput.focus();
       return;
     }
-
-    const parsedTodos = JSON.parse(storedTodos);
-
-    if (!Array.isArray(parsedTodos)) {
-      throw new Error("Saved tasks must be a list.");
-    }
-
-    // Ignore invalid entries so a damaged storage value does not break the app.
-    todos = parsedTodos.filter(
-      (todo) =>
-        todo &&
-        (typeof todo.id === "number" || typeof todo.id === "string") &&
-        typeof todo.text === "string" &&
-        typeof todo.completed === "boolean"
+    // Timestamp plus counter avoids duplicate ids in quick submissions.
+    commit(
+      core.addTodo(todos, text, `${Date.now()}-${nextTodoId++}`),
+      `Task added: ${text}`
     );
-  } catch (error) {
-    console.warn("Saved tasks could not be loaded. Starting with an empty list.", error);
-    todos = [];
+    taskInput.value = "";
+    taskInput.focus();
+  });
+
+  clearCompletedBtn.addEventListener("click", () => {
+    const removed = core.countTodos(todos).completed;
+    if (!removed) return;
+    editingId = null;
+    commit(
+      core.clearCompleted(todos),
+      removed === 1 ? "1 completed task cleared." : `${removed} completed tasks cleared.`
+    );
+    taskInput.focus();
+  });
+
+  filterButtons.forEach((button) => {
+    button.addEventListener("click", () => setActiveFilter(button.dataset.filter));
+  });
+
+  function setActiveFilter(filter) {
+    if (!core.FILTERS.includes(filter)) return;
+    currentFilter = filter;
+    editingId = null;
+    filterButtons.forEach((button) => {
+      const isActive = button.dataset.filter === filter;
+      button.classList.toggle("active", isActive);
+      button.setAttribute("aria-pressed", String(isActive));
+    });
+    renderTodos();
   }
-}
 
-function filterTodos(filter) {
-  switch (filter) {
-    case "active":
-      return todos.filter((todo) => !todo.completed);
-    case "completed":
-      return todos.filter((todo) => todo.completed);
-    default:
-      return todos;
+  function renderTodos() {
+    const visibleTodos = core.filterTodos(todos, currentFilter);
+    todosList.replaceChildren(...visibleTodos.map(renderTodo));
+    updateCounters();
+    updateEmptyState(visibleTodos.length);
   }
-}
 
-function renderTodos() {
-  todosList.replaceChildren();
-
-  const visibleTodos = filterTodos(currentFilter);
-
-  visibleTodos.forEach((todo) => {
-    const todoItem = document.createElement("li");
-    todoItem.classList.add("todo-item");
-
-    if (todo.completed) {
-      todoItem.classList.add("completed");
-    }
+  function renderTodo(todo) {
+    const item = document.createElement("li");
+    item.classList.add("todo-item");
+    if (todo.completed) item.classList.add("completed");
+    item.dataset.id = String(todo.id);
 
     const checkboxContainer = document.createElement("label");
     checkboxContainer.classList.add("checkbox-container");
@@ -121,107 +135,194 @@ function renderTodos() {
     checkbox.checked = todo.completed;
     checkbox.setAttribute(
       "aria-label",
-      todo.completed
-        ? `Mark "${todo.text}" as active`
-        : `Mark "${todo.text}" as completed`
+      todo.completed ? `Mark "${todo.text}" as active` : `Mark "${todo.text}" as completed`
     );
-    checkbox.addEventListener("change", () => toggleTodo(todo.id));
+    checkbox.addEventListener("change", () => {
+      commit(
+        core.toggleTodo(todos, todo.id),
+        todo.completed ? `Task reopened: ${todo.text}` : `Task completed: ${todo.text}`
+      );
+      focusCheckbox(todo.id);
+    });
 
     const checkmark = document.createElement("span");
     checkmark.classList.add("checkmark");
     checkmark.setAttribute("aria-hidden", "true");
-
     checkboxContainer.append(checkbox, checkmark);
+    item.appendChild(checkboxContainer);
 
-    const todoText = document.createElement("span");
-    todoText.classList.add("todo-item-text");
-    todoText.textContent = todo.text;
+    if (editingId === todo.id) {
+      item.appendChild(renderEditForm(todo));
+      return item;
+    }
+
+    const text = document.createElement("span");
+    text.classList.add("todo-item-text");
+    text.textContent = todo.text;
+    // Double-click is a shortcut only; the edit button is the accessible path.
+    text.addEventListener("dblclick", () => startEditing(todo.id));
+    item.appendChild(text);
+
+    const actions = document.createElement("div");
+    actions.classList.add("todo-actions");
+
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.classList.add("icon-btn", "edit-btn");
+    editButton.innerHTML = ICONS.edit;
+    editButton.setAttribute("aria-label", `Edit "${todo.text}"`);
+    editButton.title = `Edit "${todo.text}"`;
+    editButton.addEventListener("click", () => startEditing(todo.id));
 
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
-    deleteButton.classList.add("delete-btn");
+    deleteButton.classList.add("icon-btn", "delete-btn");
+    deleteButton.innerHTML = ICONS.remove;
     deleteButton.setAttribute("aria-label", `Delete "${todo.text}"`);
     deleteButton.title = `Delete "${todo.text}"`;
+    deleteButton.addEventListener("click", () => {
+      commit(core.deleteTodo(todos, todo.id), `Task deleted: ${todo.text}`);
+      taskInput.focus();
+    });
 
-    const deleteIcon = document.createElement("i");
-    deleteIcon.className = "fas fa-times";
-    deleteIcon.setAttribute("aria-hidden", "true");
-    deleteButton.appendChild(deleteIcon);
-    deleteButton.addEventListener("click", () => deleteTodo(todo.id));
+    actions.append(editButton, deleteButton);
+    item.appendChild(actions);
+    return item;
+  }
 
-    todoItem.append(checkboxContainer, todoText, deleteButton);
-    todosList.appendChild(todoItem);
-  });
+  function renderEditForm(todo) {
+    const form = document.createElement("form");
+    form.classList.add("edit-form");
 
-  updateItemsCount();
-  updateEmptyState(visibleTodos.length);
-}
+    const label = document.createElement("label");
+    label.classList.add("visually-hidden");
+    label.htmlFor = `edit-input-${todo.id}`;
+    label.textContent = `Edit task: ${todo.text}`;
 
-function updateItemsCount() {
-  const remaining = todos.filter((todo) => !todo.completed).length;
-  const itemLabel = remaining === 1 ? "item" : "items";
+    const input = document.createElement("input");
+    input.type = "text";
+    input.id = `edit-input-${todo.id}`;
+    input.classList.add("edit-input");
+    input.value = todo.text;
+    input.maxLength = core.MAX_TEXT_LENGTH;
+    input.autocomplete = "off";
+    input.enterkeyhint = "done";
 
-  itemsLeft.textContent = `${remaining} ${itemLabel} left`;
-}
+    const save = document.createElement("button");
+    save.type = "submit";
+    save.classList.add("edit-save");
+    save.textContent = "Save";
 
-function updateEmptyState(visibleCount) {
-  emptyState.classList.toggle("hidden", visibleCount > 0);
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.classList.add("edit-cancel");
+    cancel.textContent = "Cancel";
+    cancel.addEventListener("click", () => stopEditing(todo.id));
 
-  const messages = {
-    all: "No tasks here yet.",
-    active: "No active tasks.",
-    completed: "No completed tasks.",
-  };
+    form.append(label, input, save, cancel);
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const text = core.normalizeText(input.value);
+      if (!text) {
+        input.focus();
+        announce("A task cannot be empty.");
+        return;
+      }
+      editingId = null;
+      commit(core.editTodo(todos, todo.id, text), `Task updated: ${text}`);
+      focusEditButton(todo.id);
+    });
+    form.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        stopEditing(todo.id);
+      }
+    });
 
-  emptyStateMessage.textContent = messages[currentFilter] || messages.all;
-}
+    // Focus after the form is in the document, with the text selected.
+    requestAnimationFrame(() => {
+      input.focus();
+      input.select();
+    });
+    return form;
+  }
 
-function clearCompleted() {
-  todos = todos.filter((todo) => !todo.completed);
-  saveTodos();
-  renderTodos();
-}
+  function startEditing(id) {
+    editingId = id;
+    renderTodos();
+  }
 
-function toggleTodo(id) {
-  todos = todos.map((todo) =>
-    todo.id === id ? { ...todo, completed: !todo.completed } : todo
-  );
+  function stopEditing(id) {
+    editingId = null;
+    renderTodos();
+    focusEditButton(id);
+  }
 
-  saveTodos();
-  renderTodos();
-}
+  function focusCheckbox(id) {
+    const checkbox = todosList.querySelector(
+      `[data-id="${CSS.escape(String(id))}"] .todo-checkbox`
+    );
+    if (checkbox) checkbox.focus();
+    else taskInput.focus();
+  }
 
-function deleteTodo(id) {
-  todos = todos.filter((todo) => todo.id !== id);
-  saveTodos();
-  renderTodos();
-}
+  function focusEditButton(id) {
+    const button = todosList.querySelector(
+      `[data-id="${CSS.escape(String(id))}"] .edit-btn`
+    );
+    if (button) button.focus();
+    else taskInput.focus();
+  }
 
-function setActiveFilter(filter) {
-  currentFilter = filter;
+  function updateCounters() {
+    const counts = core.countTodos(todos);
+    statTotal.textContent = String(counts.total);
+    statActive.textContent = String(counts.active);
+    statDone.textContent = String(counts.completed);
+    progressFill.style.width = `${counts.percent}%`;
+    progressValue.textContent = `${counts.percent}%`;
+    progressBar.setAttribute("aria-valuenow", String(counts.percent));
+    progressBar.setAttribute(
+      "aria-valuetext",
+      `${counts.completed} of ${counts.total} tasks completed`
+    );
 
-  filters.forEach((filterButton) => {
-    const isActive = filterButton.dataset.filter === filter;
+    const filterCounts = {
+      all: counts.total,
+      active: counts.active,
+      completed: counts.completed,
+    };
+    document.querySelectorAll(".filter-count").forEach((element) => {
+      element.textContent = String(filterCounts[element.dataset.count] ?? 0);
+    });
 
-    filterButton.classList.toggle("active", isActive);
-    filterButton.setAttribute("aria-pressed", String(isActive));
-  });
+    itemsLeft.textContent =
+      counts.active === 1 ? "1 item left" : `${counts.active} items left`;
+    clearCompletedBtn.disabled = counts.completed === 0;
+  }
 
-  renderTodos();
-}
+  function updateEmptyState(visibleCount) {
+    emptyState.classList.toggle("hidden", visibleCount > 0);
+    const messages = {
+      all: ["No tasks here yet.", "Write your first task above and press Enter."],
+      active: ["No active tasks.", "Everything is done. Add a new task above."],
+      completed: ["No completed tasks.", "Tick a task off and it will show up here."],
+    };
+    const [title, hint] = messages[currentFilter] || messages.all;
+    emptyStateMessage.textContent = title;
+    emptyStateHint.textContent = hint;
+  }
 
-function setDate() {
-  const options = {
-    weekday: "long",
-    month: "short",
-    day: "numeric",
-  };
+  function setDate() {
+    dateElement.textContent = new Date().toLocaleDateString("en-GB", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+  }
 
-  dateElement.textContent = new Date().toLocaleDateString("en-GB", options);
-}
-
-window.addEventListener("DOMContentLoaded", () => {
   loadTodos();
   setDate();
   renderTodos();
-});
+})();
