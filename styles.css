@@ -166,14 +166,6 @@ a {
   color: var(--accent);
 }
 
-.status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--signal);
-  flex: none;
-}
-
 .intro h1 {
   margin: 20px 0 14px;
   font-size: clamp(56px, 7vw, 96px);
@@ -757,4 +749,9 @@ a {
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
   }
+}
+
+button:active, .icon-btn:active { transform: translateY(1px); }
+@media (prefers-reduced-motion: reduce) {
+  button:active, .icon-btn:active { transform: none; }
 }
