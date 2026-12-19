@@ -4,6 +4,10 @@ Gestor de tarefas no browser, feito com HTML, CSS e JavaScript vanilla. Sem fram
 
 **[Abrir a demo](https://todo-app-16alves02.vercel.app)** · [English](README.md)
 
+![Vista desktop](https://todo-app-16alves02.vercel.app/screenshot-desktop.png)
+
+![Vista desktop em inglês](https://todo-app-16alves02.vercel.app/screenshot-desktop-en.png)
+
 A interface segue a linguagem visual do [meu portefólio](https://16alves02.pages.dev/): fundo creme (`#F5F3ED` / `#FDFDF1`), tinta quase preta (`#191919`), laranja de sinal (`#FF6B00`, com `#C64B1B` para contraste em texto), cinzentos quentes, etiquetas mono e tipografia expressiva em maiúsculas. Só fontes do sistema, por isso a página não faz pedidos externos.
 
 ## Funcionalidades
@@ -67,7 +71,6 @@ O GitHub Actions também corre em pushes e pull requests para `main`, a verifica
 - As tarefas ficam guardadas apenas no browser onde foram criadas.
 - Não há autenticação, backend, sincronização entre dispositivos nem suite end-to-end automática.
 - Os ids combinam o instante atual com um contador. Chega para um projeto pequeno, mas não é um sistema de ids de uso geral.
-- A captura de ecrã em `assets/` ainda mostra o design anterior; uma nova está pendente.
 
 ## Descrição sugerida do repositório
 

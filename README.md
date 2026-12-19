@@ -4,6 +4,10 @@ A browser-based task manager built with HTML, CSS and vanilla JavaScript. No fra
 
 **[Open the live demo](https://todo-app-16alves02.vercel.app)** · [Português](README.pt-PT.md)
 
+![Desktop view](https://todo-app-16alves02.vercel.app/screenshot-desktop.png)
+
+![Desktop view in English](https://todo-app-16alves02.vercel.app/screenshot-desktop-en.png)
+
 The interface follows the visual language of [my portfolio](https://16alves02.pages.dev/): cream paper (`#F5F3ED` / `#FDFDF1`), near-black ink (`#191919`), an orange signal (`#FF6B00`, with `#C64B1B` for text contrast), warm greys, mono labels and expressive uppercase typography. System fonts only, so the page makes no external requests.
 
 ## Features
@@ -96,7 +100,6 @@ DOM manipulation, event handling, arrays and immutable list updates, filtering, 
 - Tasks are stored only in the browser where they were created.
 - There is no authentication, backend, cross-device synchronisation or automated end-to-end test suite.
 - Task IDs combine the current timestamp with an incrementing counter. This is sufficient for a small project, but is not a general-purpose ID system.
-- The repository screenshot in `assets/` still shows the previous design; a new one is pending.
 
 ## Suggested repository description
 

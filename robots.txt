@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://todo-app-16alves02.vercel.app/sitemap.xml
