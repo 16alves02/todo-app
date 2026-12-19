@@ -19,6 +19,7 @@ The interface follows the visual language of [my portfolio](https://16alves02.pa
 - Keyboard navigation with visible focus, accessible labels, `aria-pressed` filters and screen-reader announcements for add, edit, complete, delete and clear actions.
 - Responsive layout for desktop and mobile, with reduced-motion support.
 - Custom 404 page in the same visual language.
+- Portuguese and English interface (PT/EN toggle, `?lang=en` / `?lang=pt`, preference saved in `localStorage` under its own key; Portuguese by default). Filters, counters, inline editing, empty states and the date all follow the active language, and the task list is never touched by switching.
 
 ## Built with
 
@@ -69,7 +70,7 @@ npm test        # unit tests for the task logic
 npm run check   # syntax check for both scripts, then the tests
 ```
 
-The tests cover storage compatibility with previous versions, loading old or damaged saved data without losing tasks, duplicate-id handling, add / toggle / edit / delete / clear completed, filters and counters.
+The tests cover storage compatibility with previous versions, loading old or damaged saved data without losing tasks, duplicate-id handling, add / toggle / edit / delete / clear completed, filters, counters and language resolution (`?lang` over stored preference over Portuguese).
 
 GitHub Actions also runs on pushes and pull requests to `main`, checking JavaScript syntax and local asset references. The unit tests currently run locally with `npm test`; adding them to the workflow is pending. Browser interaction (keyboard flow, focus, responsive layout) is verified manually and with a headless browser during development; there is no automated end-to-end suite in the repository yet.
 

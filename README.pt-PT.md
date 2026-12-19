@@ -19,6 +19,7 @@ A interface segue a linguagem visual do [meu portefólio](https://16alves02.page
 - Navegação por teclado com foco visível, etiquetas acessíveis, filtros com `aria-pressed` e anúncios para leitores de ecrã ao adicionar, editar, concluir, apagar e limpar.
 - Layout responsivo para desktop e telemóvel, com suporte a movimento reduzido.
 - Página 404 própria, na mesma linguagem visual.
+- Interface em português e inglês (interruptor PT/EN, `?lang=en` / `?lang=pt`, preferência guardada em `localStorage` numa chave própria; português por omissão). Filtros, contadores, edição inline, estados vazios e a data seguem o idioma ativo, e trocar de idioma nunca toca na lista de tarefas.
 
 ## Tecnologias
 
@@ -57,7 +58,7 @@ npm test        # testes unitários da lógica das tarefas
 npm run check   # sintaxe dos dois scripts e depois os testes
 ```
 
-Os testes cobrem a compatibilidade com o formato guardado das versões anteriores, o carregamento de dados antigos ou danificados sem perder tarefas, ids duplicados, adicionar / concluir / editar / apagar / limpar concluídas, filtros e contadores.
+Os testes cobrem a compatibilidade com o formato guardado das versões anteriores, o carregamento de dados antigos ou danificados sem perder tarefas, ids duplicados, adicionar / concluir / editar / apagar / limpar concluídas, filtros, contadores e resolução de idioma (`?lang` antes da preferência guardada, português por omissão).
 
 O GitHub Actions também corre em pushes e pull requests para `main`, a verificar a sintaxe JavaScript e as referências a ficheiros locais. Os testes unitários correm por agora localmente com `npm test`; juntá-los ao workflow está pendente. A interação no browser (teclado, foco, layout responsivo) é verificada manualmente e com browser headless durante o desenvolvimento; ainda não há uma suite end-to-end automática no repositório.
 

@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-PT">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, follow">
   <meta name="theme-color" content="#f5f3ed">
-  <meta name="description" content="This page does not exist. Return to the 16alves02 Todo App.">
-  <title>Page not found | Todo App</title>
+  <meta name="description" content="Esta página não existe. Volta às tuas tarefas do Todo App do 16alves02.">
+  <title>Página não encontrada | Todo App</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23191919'/%3E%3Cpath d='M16 34l11 11L48 20' fill='none' stroke='%23ff6b00' stroke-width='8' stroke-linecap='square'/%3E%3C/svg%3E">
   <style>
     :root {
@@ -123,15 +123,16 @@
     </header>
     <section class="content" aria-labelledby="not-found-title">
       <p class="code" aria-hidden="true">404<span>.</span></p>
-      <p class="eyebrow">Page not found / Wrong route</p>
-      <h1 id="not-found-title">This task has no address</h1>
-      <p class="message">The page may have moved, or the address may be incorrect. Your task list is still where you left it.</p>
-      <nav class="actions" aria-label="Recovery options">
-        <a href="/">Back to my tasks</a>
-        <a class="secondary" href="https://16alves02.pages.dev/" rel="noopener noreferrer">Portfolio</a>
+      <p class="eyebrow" id="eyebrow">Página não encontrada / Rota errada</p>
+      <h1 id="not-found-title">Esta tarefa não tem morada</h1>
+      <p class="message" id="message">A página pode ter mudado, ou a morada pode estar errada. A tua lista de tarefas continua onde a deixaste.</p>
+      <nav class="actions" id="actions" aria-label="Opções para voltar">
+        <a href="/" id="back">Voltar às minhas tarefas</a>
+        <a class="secondary" href="https://16alves02.pages.dev/" rel="noopener noreferrer" id="portfolio">Portefólio</a>
       </nav>
     </section>
-    <footer>16ALVES02 / TODO APP / NOT FOUND</footer>
+    <footer id="footer">16ALVES02 / TODO APP / NÃO ENCONTRADO</footer>
   </main>
+<script>(function(){var q=new URLSearchParams(location.search).get("lang");var stored=null;try{stored=localStorage.getItem("todo-app:lang:v1")}catch(e){}var en=(q||stored||"pt").toLowerCase().indexOf("en")===0;if(!en)return;document.documentElement.lang="en-GB";document.title="Page not found | Todo App";document.querySelector('meta[name="description"]').setAttribute("content","This page does not exist. Return to the 16alves02 Todo App.");document.getElementById("eyebrow").textContent="Page not found / Wrong route";document.getElementById("not-found-title").textContent="This task has no address";document.getElementById("message").textContent="The page may have moved, or the address may be incorrect. Your task list is still where you left it.";document.getElementById("actions").setAttribute("aria-label","Recovery options");var b=document.getElementById("back");b.textContent="Back to my tasks";b.href="/?lang=en";document.getElementById("portfolio").textContent="Portfolio";document.getElementById("footer").textContent="16ALVES02 / TODO APP / NOT FOUND";})();</script>
 </body>
 </html>

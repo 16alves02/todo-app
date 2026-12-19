@@ -12,6 +12,29 @@
   "use strict";
 
   const STORAGE_KEY = "todos";
+  /* Language preference lives under its own key: the task list under
+     "todos" is never touched by switching language. */
+  const LANG_STORAGE_KEY = "todo-app:lang:v1";
+  const LANGS = ["pt", "en"];
+
+  function normalizeLang(value) {
+    if (typeof value !== "string") return null;
+    const lower = value.trim().toLowerCase();
+    if (lower === "en" || lower.startsWith("en-") || lower.startsWith("en_")) return "en";
+    if (lower === "pt" || lower.startsWith("pt-") || lower.startsWith("pt_")) return "pt";
+    return null;
+  }
+
+  /* ?lang=en|pt wins, then the stored preference, then Portuguese. */
+  function resolveLang(search, stored) {
+    let fromUrl = null;
+    try {
+      fromUrl = normalizeLang(new URLSearchParams(search || "").get("lang"));
+    } catch {
+      fromUrl = null;
+    }
+    return fromUrl || normalizeLang(stored) || "pt";
+  }
   const MAX_TEXT_LENGTH = 120;
   const FILTERS = ["all", "active", "completed"];
 
@@ -113,6 +136,9 @@
 
   return {
     STORAGE_KEY,
+    LANG_STORAGE_KEY,
+    LANGS,
+    resolveLang,
     MAX_TEXT_LENGTH,
     FILTERS,
     normalizeText,

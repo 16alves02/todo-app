@@ -755,3 +755,45 @@ button:active, .icon-btn:active { transform: translateY(1px); }
 @media (prefers-reduced-motion: reduce) {
   button:active, .icon-btn:active { transform: none; }
 }
+
+/* Language toggle PT/EN, same mono label language as the topbar links */
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+}
+
+.lang-toggle {
+  display: inline-flex;
+  border: 1.5px solid var(--ink);
+  background: var(--panel);
+}
+
+.lang-toggle button {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 7px 11px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.lang-toggle button + button { border-left: 1.5px solid var(--ink); }
+.lang-toggle button:hover { color: var(--ink); }
+.lang-toggle button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* "As minhas tarefas" is longer than "My tasks": keep each line whole */
+html[lang^="pt"] .intro h1 {
+  font-size: clamp(44px, 5.6vw, 76px);
+}
+
+@media (max-width: 520px) {
+  .topbar-actions { gap: 16px; }
+  html[lang^="pt"] .intro h1 { font-size: clamp(38px, 11.5vw, 48px); }
+}

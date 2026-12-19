@@ -104,3 +104,14 @@ test("operations do not mutate the previous list", () => {
   core.deleteTodo(todos, "a");
   assert.deepEqual(todos, sample());
 });
+
+test("language resolution: query wins, then stored, then Portuguese", () => {
+  assert.equal(core.resolveLang("", null), "pt");
+  assert.equal(core.resolveLang("?lang=en", null), "en");
+  assert.equal(core.resolveLang("?lang=pt", "en"), "pt");
+  assert.equal(core.resolveLang("?lang=en-GB", null), "en");
+  assert.equal(core.resolveLang("", "en"), "en");
+  assert.equal(core.resolveLang("?lang=fr", "de"), "pt");
+  assert.equal(core.LANG_STORAGE_KEY, "todo-app:lang:v1");
+  assert.notEqual(core.LANG_STORAGE_KEY, core.STORAGE_KEY);
+});

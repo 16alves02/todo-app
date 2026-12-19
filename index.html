@@ -1,30 +1,30 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-PT">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="A small task manager built with HTML, CSS and vanilla JavaScript, in the visual language of Leonardo Alves' portfolio."
+      content="Um gestor de tarefas pequeno, feito com HTML, CSS e JavaScript vanilla, na linguagem visual do portefólio de Leonardo Alves."
     />
     <meta name="theme-color" content="#f5f3ed" />
-    <meta property="og:title" content="Todo App | 16alves02" />
+    <meta property="og:title" content="As minhas tarefas | 16alves02" />
     <meta
       property="og:description"
-      content="Add, edit, filter and complete tasks. Saved locally in your browser, no account needed."
+      content="Adiciona, edita, filtra e conclui tarefas. Guardado localmente no teu navegador, sem conta."
     />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="16alves02" />
-    <meta property="og:locale" content="en_GB" />
+    <meta property="og:locale" content="pt_PT" />
     <meta property="og:url" content="https://todo-app-16alves02.vercel.app/" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Todo App | 16alves02" />
+    <meta name="twitter:title" content="As minhas tarefas | 16alves02" />
     <meta
       name="twitter:description"
-      content="Add, edit, filter and complete tasks. Saved locally in your browser, no account needed."
+      content="Adiciona, edita, filtra e conclui tarefas. Guardado localmente no teu navegador, sem conta."
     />
     <link rel="canonical" href="https://todo-app-16alves02.vercel.app/" />
-    <title>Todo App | 16alves02</title>
+    <title>As minhas tarefas | 16alves02</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23191919'/%3E%3Cpath d='M16 34l11 11L48 20' fill='none' stroke='%23ff6b00' stroke-width='8' stroke-linecap='square'/%3E%3C/svg%3E"
@@ -33,52 +33,59 @@
   </head>
 
   <body>
-    <a class="skip-link" href="#task-input">Skip to new task</a>
+    <a class="skip-link" href="#task-input" data-i18n="skipLink">Saltar para a nova tarefa</a>
 
     <div class="page">
       <header class="topbar">
         <p class="wordmark">16alves02<span aria-hidden="true">.</span></p>
-        <nav class="topbar-links" aria-label="Project links">
-          <a href="https://16alves02.pages.dev/" rel="noopener noreferrer">Portfolio</a>
-          <a href="https://github.com/16alves02/todo-app" rel="noopener noreferrer">GitHub</a>
-        </nav>
+        <div class="topbar-actions">
+          <nav class="topbar-links" aria-label="Ligações do projeto" data-i18n-aria="projectLinksLabel">
+            <a href="https://16alves02.pages.dev/" rel="noopener noreferrer" data-i18n="portfolioLink">Portefólio</a>
+            <a href="https://github.com/16alves02/todo-app" rel="noopener noreferrer">GitHub</a>
+          </nav>
+          <div class="lang-toggle" role="group" aria-label="Idioma" data-i18n-aria="languageLabel">
+            <button type="button" data-lang="pt" aria-pressed="true" lang="pt-PT">PT</button>
+            <button type="button" data-lang="en" aria-pressed="false" lang="en-GB">EN</button>
+          </div>
+        </div>
       </header>
 
       <main class="layout">
         <section class="intro" aria-labelledby="page-title">
-          <p class="kicker">Todo app / Vanilla JS</p>
-          <h1 id="page-title">My<br />tasks<span aria-hidden="true">.</span></h1>
+          <p class="kicker" data-i18n="kicker">Todo app / JS vanilla</p>
+          <h1 id="page-title">As minhas<br />tarefas<span aria-hidden="true">.</span></h1>
           <p class="date" id="date"></p>
-          <p class="lede">
-            A small task manager with no framework and no account. Your tasks
-            stay in this browser, exactly where you left them.
+          <p class="lede" data-i18n="lede">
+            Um gestor de tarefas pequeno, sem framework e sem conta. As tuas
+            tarefas ficam neste navegador, exatamente onde as deixaste.
           </p>
 
-          <dl class="stats" aria-label="Task counters">
+          <dl class="stats" aria-label="Contadores de tarefas" data-i18n-aria="countersLabel">
             <div>
-              <dt>Total</dt>
+              <dt data-i18n="statTotal">Total</dt>
               <dd id="stat-total">0</dd>
             </div>
             <div>
-              <dt>Active</dt>
+              <dt data-i18n="statActive">Ativas</dt>
               <dd id="stat-active">0</dd>
             </div>
             <div>
-              <dt>Done</dt>
+              <dt data-i18n="statDone">Concluídas</dt>
               <dd id="stat-done">0</dd>
             </div>
           </dl>
 
           <div class="progress">
             <p class="progress-label">
-              <span>Progress</span>
+              <span data-i18n="progressLabel">Progresso</span>
               <span id="progress-value">0%</span>
             </p>
             <div
               class="progress-track"
               role="progressbar"
               id="progress-bar"
-              aria-label="Completed tasks"
+              aria-label="Tarefas concluídas"
+              data-i18n-aria="progressBarLabel"
               aria-valuemin="0"
               aria-valuemax="100"
               aria-valuenow="0"
@@ -88,13 +95,13 @@
           </div>
         </section>
 
-        <section class="panel" aria-label="Task manager">
+        <section class="panel" aria-label="Gestor de tarefas" data-i18n-aria="panelLabel">
           <form class="todo-input" id="todo-form">
-            <label class="visually-hidden" for="task-input">New task</label>
+            <label class="visually-hidden" for="task-input" data-i18n="newTaskLabel">Nova tarefa</label>
             <input
               type="text"
               id="task-input"
-              placeholder="What do you need to do?"
+              placeholder="O que tens para fazer?"
               maxlength="120"
               autocomplete="off"
               enterkeyhint="done"
@@ -103,19 +110,19 @@
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path d="M12 5v14M5 12h14" />
               </svg>
-              <span>Add</span>
+              <span data-i18n="addButton">Adicionar</span>
             </button>
           </form>
 
-          <nav class="filters" aria-label="Filter tasks">
+          <nav class="filters" aria-label="Filtrar tarefas" data-i18n-aria="filtersLabel">
             <button class="filter active" type="button" data-filter="all" aria-pressed="true">
-              All <span class="filter-count" data-count="all">0</span>
+              <span data-i18n="filterAll">Todas</span> <span class="filter-count" data-count="all">0</span>
             </button>
             <button class="filter" type="button" data-filter="active" aria-pressed="false">
-              Active <span class="filter-count" data-count="active">0</span>
+              <span data-i18n="filterActive">Ativas</span> <span class="filter-count" data-count="active">0</span>
             </button>
             <button class="filter" type="button" data-filter="completed" aria-pressed="false">
-              Completed <span class="filter-count" data-count="completed">0</span>
+              <span data-i18n="filterCompleted">Concluídas</span> <span class="filter-count" data-count="completed">0</span>
             </button>
           </nav>
 
@@ -124,16 +131,16 @@
 
             <div class="empty-state" id="empty-state">
               <p class="empty-mark" aria-hidden="true">✓</p>
-              <p class="empty-title" id="empty-state-message">No tasks here yet.</p>
+              <p class="empty-title" id="empty-state-message">Ainda não há tarefas aqui.</p>
               <p class="empty-hint" id="empty-state-hint">
-                Write your first task above and press Enter.
+                Escreve a primeira tarefa acima e carrega em Enter.
               </p>
             </div>
           </div>
 
           <footer class="panel-footer">
-            <p id="items-left">0 items left</p>
-            <button id="clear-completed" type="button" disabled>Clear completed</button>
+            <p id="items-left">0 tarefas por fazer</p>
+            <button id="clear-completed" type="button" disabled data-i18n="clearCompleted">Limpar concluídas</button>
           </footer>
         </section>
       </main>
